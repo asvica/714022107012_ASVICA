@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickLink - URL Shortener</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a777e3;
+        }
+
+        .input-with-icon input {
+            padding-left: 45px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: #6e8efb;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(110, 142, 251, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .switch-form a {
+            color: #6e8efb;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .switch-form a:hover {
+            text-decoration: underline;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #f0f5ff;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .result-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .short-url {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+
+        .short-url a {
+            flex: 1;
+            text-align: left;
+            color: #6e8efb;
+            text-decoration: none;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .short-url button {
+            width: auto;
+            padding: 8px 12px;
+            margin-left: 10px;
+            background: #6e8efb;
+        }
+
+        .history-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .history-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .history-item .long-url {
+            flex: 1;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .history-item .short-url {
+            margin: 0 10px;
+            flex: 0 0 120px;
+            padding: 5px;
+            background: #f8f9ff;
+        }
+
+        .history-item button {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .history-item .short-url {
+                margin: 10px 0;
+                width: 100%;
+                flex: none;
+            }
+            
+            .history-item button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-link"></i> QuickLink</h1>
+            <p>Shorten your long URLs quickly and easily</p>
+        </div>
+        
+        <div class="form-container">
+            <!-- Login Form -->
+            <div id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="login-email" placeholder="Enter your email">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="Enter your password">
+                    </div>
+                </div>
+                
+                <button onclick="login()">Login</button>
+                
+                <div class="switch-form">
+                    Don't have an account? <a onclick="showRegisterForm()">Register here</a>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="register-form" style="display: none;">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="register-name" placeholder="Enter your full name">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="register-email" placeholder="Enter your email">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="register-password" placeholder="Create a password">
+                    </div>
+                </div>
+                
+                <button onclick="register()">Create Account</button>
+                
+                <div class="switch-form">
+                    Already have an account? <a onclick="showLoginForm()">Login here</a>
+                </div>
+            </div>
+            
+            <!-- URL Shortener Form -->
+            <div id="url-form" style="display: none;">
+                <div class="form-group">
+                    <label for="long-url">Paste your long URL</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-link"></i>
+                        <input type="url" id="long-url" placeholder="https://example.com/very-long-url">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="custom-alias">Custom alias (optional)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-pen"></i>
+                        <input type="text" id="custom-alias" placeholder="my-link">
+                    </div>
+                </div>
+                
+                <button onclick="shortenUrl()">Shorten URL</button>
+                
+                <div class="result-container" id="result-container">
+                    <h3>Your shortened URL</h3>
+                    <div class="short-url">
+                        <a id="short-url" href="#" target="_blank">https://quicklink.com/abc123</a>
+                        <button onclick="copyUrl()"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <p>URL has been copied to clipboard!</p>
+                </div>
+                
+                <div class="history-container" id="history-container">
+                    <h3>Your shortened URLs</h3>
+                    <div class="history-item">
+                        <div class="long-url">https://www.example.com/very-long-url-that-needs-to-be-shortened</div>
+                        <div class="short-url"><a href="#">https://quicklink.com/abc123</a></div>
+                        <button onclick="copyUrl()"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                    <div class="history-item">
+                        <div class="long-url">https://www.another-example.com/another-very-long-url</div>
+                        <div class="short-url"><a href="#">https://quicklink.com/def456</a></div>
+                        <button onclick="copyUrl()"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                
+                <div class="switch-form">
+                    <a onclick="logout()">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show login form by default
+        document.getElementById('login-form').style.display = 'block';
+        
+        // Show register form
+        function showRegisterForm() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form').style.display = 'block';
+            document.getElementById('url-form').style.display = 'none';
+        }
+        
+        // Show login form
+        function showLoginForm() {
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('register-form').style.display = 'none';
+            document.getElementById('url-form').style.display = 'none';
+        }
+        
+        // Show URL shortener form after login
+        function showUrlForm() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form').style.display = 'none';
+            document.getElementById('url-form').style.display = 'block';
+            document.getElementById('history-container').style.display = 'block';
+        }
+        
+        // Login function
+        function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Simulate login process
+            localStorage.setItem('userEmail', email);
+            showUrlForm();
+        }
+        
+        // Register function
+        function register() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            if (!name || !email || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            // Simulate registration process
+            localStorage.setItem('userEmail', email);
+            showUrlForm();
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('userEmail');
+            showLoginForm();
+        }
+        
+        // Shorten URL function
+        function shortenUrl() {
+            const longUrl = document.getElementById('long-url').value;
+            
+            if (!longUrl) {
+                alert('Please enter a URL to shorten');
+                return;
+            }
+            
+            // Generate a random short code
+            const shortCode = Math.random().toString(36).substring(2, 8);
+            const shortUrl = `https://quicklink.com/${shortCode}`;
+            
+            // Display the result
+            document.getElementById('short-url').textContent = shortUrl;
+            document.getElementById('short-url').href = shortUrl;
+            document.getElementById('result-container').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('result-container').scrollIntoView({ behavior: 'smooth' });
+            
+            // Copy to clipboard automatically
+            copyUrl();
+        }
+        
+        // Copy URL to clipboard
+        function copyUrl() {
+            const shortUrl = document.getElementById('short-url').href;
+            
+            navigator.clipboard.writeText(shortUrl).then(() => {
+                const resultContainer = document.getElementById('result-container');
+                resultContainer.querySelector('p').textContent = 'URL has been copied to clipboard!';
+                
+                setTimeout(() => {
+                    resultContainer.querySelector('p').textContent = '';
+                }, 2000);
+            });
+        }
+        
+        // Check if user is logged in on page load
+        window.onload = function() {
+            const userEmail = localStorage.getItem('userEmail');
+            if (userEmail) {
+                showUrlForm();
+            }
+        }
+    </script>
+</body>
+</html>
